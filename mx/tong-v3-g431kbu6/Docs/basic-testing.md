@@ -82,4 +82,4 @@ FB测试说明：
 
 使用命令`set 51 200 50`，根据用户手册，测试FB，得到的脉冲宽度在640-680微秒之间，这包括有250微秒的输入电路预热（在CH0/CH1启动后的等待），然后两个200微秒脉冲和中间10微秒间隔，总计660微秒左右，和设计相符。
 
-![set 51 200 50测试FB](D:\stm32\cube\mx\tong-v3-g431kbu6\Docs\260921-testing.png)
+<img src="D:\stm32\cube\mx\tong-v3-g431kbu6\Docs\260921-testing.png" alt="set 51 200 50测试FB" style="zoom: 33%;" />
