@@ -12,5 +12,21 @@ b22514425f309453021ecfe1d21495f65cba1883
 
 因此在包含本文档更新的这个节点，ioc文件是被修改过的。需要重新生成代码和当前节点的代码diff，并参考旧原理图之后，还原ioc才能继续工作；或者忽略ioc并保持cubemx生成的代码不变，只修改其它逻辑部分。
 
+----
+
+在前一个commit 58de6cd71中，包含了ttf-compact v1.0的源码和dirty的ioc文件，tag为v1.0。
+
+```bash
+> git cat-file -p v1.0
+object 58de6cd71ab5d0c885ce0bbea21649eb1e102ac9
+type commit
+tag v1.0
+tagger matianfu <matianfu@gingerologist.com> 1798613530 +0800
+
+ttf-compact release v1.0 (but ioc is dirty)
+```
+
+本文档不再修改。
+
 
 
