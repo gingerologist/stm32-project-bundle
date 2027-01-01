@@ -47,7 +47,6 @@ static profile_v2_t profile[NUM_OF_ALL_PROFILES] = {
 };
 
 extern CRC_HandleTypeDef hcrc;
-extern ADC_HandleTypeDef hadc1;
 
 static HAL_StatusTypeDef save_profiles(void);
 static HAL_StatusTypeDef load_profiles(void);
@@ -366,72 +365,3 @@ static HAL_StatusTypeDef load_profiles(void) {
     return HAL_OK;
   }
 }
-
-#if 0
-static uint16_t adc_dma_buf[960];
-
-/**
- * @brief Calculate required ADC sample count for whole cycles
- * @param frequency Signal frequency in Hz (50,000 to 500,000)
- * @param num_cycles Number of complete cycles to sample
- * @retval Required sample count
- */
-uint32_t Calculate_ADC_Sample_Count(uint32_t frequency, uint32_t num_cycles) {
-  const uint32_t SAMPLING_RATE = 2400000; // 2.4 MHz
-
-  // Calculate samples for exact number of cycles
-  // samples = (sampling_rate * num_cycles) / frequency
-  uint32_t total_samples = (SAMPLING_RATE * num_cycles) / frequency;
-
-  return total_samples;
-}
-
-static int measure_hv_vpp(uint32_t freq, uint32_t level, TickType_t stab_delay,
-                          bool print) {
-
-  uint32_t sample_count = Calculate_ADC_Sample_Count(freq, 20);
-
-  DAC_SetOutput_Percent(0);
-  vTaskDelay(100);
-
-  DDS_Start(freq, false);
-  DAC_SetOutput_Percent(level);
-
-  // stabilize
-  vTaskDelay(stab_delay);
-
-  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_dma_buf, sample_count);
-  while (HAL_DMA_GetState(hadc1.DMA_Handle) != HAL_DMA_STATE_READY)
-    ;
-  HAL_ADC_Stop_DMA(&hadc1);
-
-  int adc_sum = 0;
-  for (int i = 0; i < sample_count; i++) {
-    adc_sum += adc_dma_buf[i];
-  }
-
-  float adc_avg = ((float)adc_sum) / sample_count;
-
-  float sum_of_squares = 0;
-  for (int i = 0; i < sample_count; i++) {
-    float amp = (float)adc_dma_buf[i] - adc_avg;
-    sum_of_squares += amp * amp;
-  }
-
-  float rms_adc = sqrtf(sum_of_squares / sample_count);
-  float Vmid = (adc_avg / 4095.0) * 3.3;
-  float Vrms = (rms_adc / 4095.0) * 3.3;
-  float Vpp = Vrms * 2.0 * sqrtf(2.0);
-
-  int hv_vpp = (int)(Vpp * 40 * 1000);
-
-  if (print) {
-    printf("measure_hv_vpp: freq: %lu, sample_count: %lu, Vmid: %d mV, Vrms: "
-           "%d mV, Vpp: %d mV, hv_vpp: %d mV\r\n",
-           freq, sample_count, (int)(Vmid * 1000), (int)(Vrms * 1000),
-           (int)(Vpp * 1000), hv_vpp);
-  }
-
-  return hv_vpp;
-}
-#endif

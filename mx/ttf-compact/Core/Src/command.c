@@ -6,8 +6,6 @@
  */
 /* Includes ------------------------------------------------------------------*/
 
-#define TTF_COMPACT_MOD
-
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -388,12 +386,13 @@ CliCommandBinding cli_cmd_reboot_binding = {"reboot", "Reboot the processor.",
  */
 static void CLI_CMD_Dip(EmbeddedCli *cli, char *args, void *context) {
   printf(
-      "SW1: %s, SW2: %s, SW3: %s, SW4: %s, SW5: %s%s",
-      (HAL_GPIO_ReadPin(SW1_GPIO_Port, SW1_Pin) == GPIO_PIN_SET) ? "off" : "on",
+      "SW1: %s, SW2: %s, SW3: %s, SW4: %s, Slider: %s%s",
       (HAL_GPIO_ReadPin(SW2_GPIO_Port, SW2_Pin) == GPIO_PIN_SET) ? "off" : "on",
       (HAL_GPIO_ReadPin(SW3_GPIO_Port, SW3_Pin) == GPIO_PIN_SET) ? "off" : "on",
       (HAL_GPIO_ReadPin(SW4_GPIO_Port, SW4_Pin) == GPIO_PIN_SET) ? "off" : "on",
       (HAL_GPIO_ReadPin(SW5_GPIO_Port, SW5_Pin) == GPIO_PIN_SET) ? "off" : "on",
+      (HAL_GPIO_ReadPin(SW999_GPIO_Port, SW999_Pin) == GPIO_PIN_SET) ? "off"
+                                                                     : "on",
       "\r\n");
 }
 
@@ -487,19 +486,11 @@ CliCommandBinding cli_cmd_ff_binding = {
 
 void StartUxTask(void const *argument) {
 
-#ifndef TTF_COMPACT_MOD
-  static SW_HandleTypeDef sw5_handle = {
-      .status = SW_RELEASED,
-      .count = 0,
-      .max_count = 3 // Default debounce
-  };
-#else
   static SW_HandleTypeDef sw999_handle = {
       .status = SW_RELEASED,
       .count = 0,
       .max_count = 3 // Default debounce
   };
-#endif
 
   /* USER CODE BEGIN 5 */
   cli_config = embeddedCliDefaultConfig();
@@ -533,39 +524,27 @@ void StartUxTask(void const *argument) {
 
     // All switches are actively low. That is, when switch to ON, a falling edge
     // is detected.
-#ifndef TTF_COMPACT_MOD
-    int edge =
-        GPIO_EdgeDetect(&sw5_handle, HAL_GPIO_ReadPin(SW5_GPIO_Port, SW5_Pin));
-#else
     int edge = GPIO_EdgeDetect(&sw999_handle,
                                HAL_GPIO_ReadPin(SW999_GPIO_Port, SW999_Pin));
-#endif
 
     if (edge < 0) {
       unsigned int bits = 0;
 
-      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW1_GPIO_Port, SW1_Pin)) {
+      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW2_GPIO_Port, SW2_Pin)) {
         bits |= 1;
       }
 
-      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW2_GPIO_Port, SW2_Pin)) {
+      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW3_GPIO_Port, SW3_Pin)) {
         bits |= 2;
       }
 
-      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW3_GPIO_Port, SW3_Pin)) {
+      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW4_GPIO_Port, SW4_Pin)) {
         bits |= 4;
       }
 
-      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW4_GPIO_Port, SW4_Pin)) {
+      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW5_GPIO_Port, SW5_Pin)) {
         bits |= 8;
       }
-
-#ifndef TTF_COMPACT_MOD
-#else
-//      if (GPIO_PIN_RESET == HAL_GPIO_ReadPin(SW5_GPIO_Port, SW5_Pin)) {
-//        bits |= 16;
-//      }
-#endif
 
       printf("switch ON, do profile %d\r\n", bits);
 
