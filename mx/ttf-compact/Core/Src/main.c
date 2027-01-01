@@ -166,6 +166,29 @@ void DDS_Start(uint32_t freq, bool print) {
   for (int i = 0; i < 5; i++) {
     HAL_SPI_Transmit(&hspi2, (uint8_t *)&data[i], 1, HAL_MAX_DELAY);
   }
+
+  freq += 50;
+
+  freq_reg = DDS_FreqReg((double)freq);
+  freq_lo = (uint16_t)(freq_reg & 0x0000FFFF);
+  freq_hi = ((uint16_t)((freq_reg >> 16) & 0x0000FFFF));
+
+  uint16_t data2[5] = {0x2100, // Control word: B28=1, RESET=1
+                       freq_lo,
+                       // 0x449C, // FREQLW for 200KHz
+                       freq_hi,
+                       // 0x4083,  // FREQHW for 200KHz
+                       0xC000,  // Phase register
+                       0x2000}; // Control word: B28=1, RESET=0 (enable output)
+
+  if (print) {
+    printf("dds freq2: %lu, lo: 0x%04x, hi: 0x%04x\r\n", freq, freq_lo,
+           freq_hi);
+  }
+
+  for (int i = 0; i < 5; i++) {
+    HAL_SPI_Transmit(&hspi3, (uint8_t *)&data2[i], 1, HAL_MAX_DELAY);
+  }
 }
 
 /**
