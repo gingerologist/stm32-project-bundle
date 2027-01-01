@@ -79,8 +79,6 @@ void UART_Send(uint32_t message);
 #define MUX_LEN_GPIO_Port GPIOC
 #define MUX_CLR_Pin GPIO_PIN_3
 #define MUX_CLR_GPIO_Port GPIOC
-#define SW1_Pin GPIO_PIN_5
-#define SW1_GPIO_Port GPIOA
 #define SW2_Pin GPIO_PIN_6
 #define SW2_GPIO_Port GPIOA
 #define SW3_Pin GPIO_PIN_7
