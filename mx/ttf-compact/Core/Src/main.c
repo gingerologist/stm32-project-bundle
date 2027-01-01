@@ -175,7 +175,10 @@ void DDS_Start(uint32_t freq, bool print) {
  * @note   This is a simple wrapper function that calls the HAL DAC start
  * function for DAC channel 1 using the pre-configured DAC handle (hdac)
  */
-void DAC_Start(void) { HAL_DAC_Start(&hdac, DAC_CHANNEL_1); }
+void DAC_Start(void) {
+  HAL_DAC_Start(&hdac, DAC_CHANNEL_1);
+  HAL_DAC_Start(&hdac, DAC_CHANNEL_2);
+}
 
 /**
  * @brief  Updates the DAC output voltage to the specified value in millivolts
@@ -232,6 +235,7 @@ void DAC_SetOutput_Percent(uint32_t percentage) {
   // Write value to DAC channel 1
   // DAC_SetChannel1Data(DAC_Align_12b_R, dac_value);
   HAL_DAC_SetValue(&hdac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, value);
+  HAL_DAC_SetValue(&hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, value);
 
   // printf("DAC out percentage: %lu, value: %lu\r\n", percentage, value);
 
